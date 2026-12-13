@@ -1,1 +1,304 @@
 <!DOCTYPE html>
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3Teeta Charm Designer</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #101010;
+  color: #fff;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  text-align: center;
+  padding: 35px 15px;
+  border-bottom: 1px solid #b99a55;
+}
+
+header h1 {
+  color: #d6b66e;
+  letter-spacing: 4px;
+  font-size: 28px;
+}
+
+header p {
+  color: #ccc;
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+.container {
+  max-width: 700px;
+  margin: auto;
+  padding: 20px;
+}
+
+h2 {
+  color: #d6b66e;
+  font-size: 19px;
+  margin-top: 25px;
+}
+
+.preview {
+  background: #1c1c1c;
+  border: 1px solid #9e8044;
+  border-radius: 15px;
+  min-height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 20px;
+  margin-top: 15px;
+}
+
+.charm {
+  font-size: 32px;
+  cursor: pointer;
+  padding: 8px;
+  background: #292929;
+  border: 1px solid #8d7444;
+  border-radius: 10px;
+}
+
+.charm:active {
+  transform: scale(0.9);
+}
+
+.empty {
+  color: #888;
+  font-size: 14px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.item {
+  background: #202020;
+  border: 1px solid #555;
+  border-radius: 12px;
+  padding: 15px 5px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.item span {
+  font-size: 30px;
+  display: block;
+}
+
+.item p {
+  font-size: 12px;
+  color: #ddd;
+}
+
+.item:active {
+  border-color: #d6b66e;
+}
+
+button {
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.gold {
+  background: #c5a45c;
+  color: #111;
+  font-weight: bold;
+  width: 100%;
+  margin-top: 15px;
+}
+
+.remove {
+  background: #333;
+  color: white;
+  margin-top: 12px;
+}
+
+.summary {
+  background: #202020;
+  padding: 20px;
+  border-radius: 12px;
+  margin-top: 25px;
+  border: 1px solid #8d7444;
+}
+
+.price {
+  color: #d6b66e;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+footer {
+  text-align: center;
+  color: #888;
+  padding: 30px;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>3Teeta</h1>
+  <p>CHARM BRACELET DESIGNER</p>
+  <p>Design your own little charm story ♡</p>
+</header>
+
+<div class="container">
+
+  <h2>✦ Your Bracelet</h2>
+
+  <div class="preview" id="preview">
+    <span class="empty">เลือกชาร์มที่คุณชอบได้เลย ♡</span>
+  </div>
+
+  <button class="remove" onclick="clearCharms()">
+    Clear All
+  </button>
+
+  <h2>✦ Choose Your Charms</h2>
+  <p style="color:#aaa;font-size:13px;">
+    แตะชาร์มที่ต้องการเพื่อเพิ่มลงในกำไล
+  </p>
+
+  <div class="grid" id="charmList"></div>
+
+  <div class="summary">
+    <h2 style="margin-top:0;">Order Summary</h2>
+
+    <p>จำนวนชาร์ม: <span id="count">0</span> ชิ้น</p>
+
+    <p>ราคาต่อชิ้น: 39 บาท</p>
+
+    <p class="price">
+      ฿<span id="total">0</span>
+    </p>
+
+    <button class="gold" onclick="order()">
+      สรุปแบบกำไลของฉัน
+    </button>
+
+    <p id="result" style="color:#d6b66e;font-size:13px;"></p>
+  </div>
+
+</div>
+
+<footer>
+  © 2026 3Teeta Charm Bracelet
+</footer>
+
+<script>
+
+const charms = [
+  ["♡","Heart"],
+  ["☆","Star"],
+  ["🎀","Ribbon"],
+  ["🌸","Flower"],
+  ["🦋","Butterfly"],
+  ["🐻","Bear"],
+  ["🍒","Cherry"],
+  ["💎","Diamond"],
+  ["🌙","Moon"],
+  ["☀️","Sun"],
+  ["🍓","Strawberry"],
+  ["🐱","Cat"]
+];
+
+let selected = [];
+
+const list = document.getElementById("charmList");
+
+charms.forEach((charm, index) => {
+  const item = document.createElement("div");
+  item.className = "item";
+
+  item.innerHTML = `
+    <span>${charm[0]}</span>
+    <p>${charm[1]}</p>
+  `;
+
+  item.onclick = () => addCharm(index);
+
+  list.appendChild(item);
+});
+
+function addCharm(index) {
+  selected.push(charms[index]);
+  update();
+}
+
+function removeCharm(index) {
+  selected.splice(index, 1);
+  update();
+}
+
+function clearCharms() {
+  selected = [];
+  update();
+}
+
+function update() {
+  const preview = document.getElementById("preview");
+
+  preview.innerHTML = "";
+
+  if (selected.length === 0) {
+    preview.innerHTML =
+      '<span class="empty">เลือกชาร์มที่คุณชอบได้เลย ♡</span>';
+  }
+
+  selected.forEach((charm, index) => {
+    const el = document.createElement("span");
+
+    el.className = "charm";
+    el.textContent = charm[0];
+    el.title = "แตะเพื่อลบชาร์ม";
+
+    el.onclick = () => removeCharm(index);
+
+    preview.appendChild(el);
+  });
+
+  document.getElementById("count").textContent =
+    selected.length;
+
+  document.getElementById("total").textContent =
+    selected.length * 39;
+
+  document.getElementById("result").textContent = "";
+}
+
+function order() {
+  if (selected.length === 0) {
+    alert("กรุณาเลือกชาร์มก่อนนะคะ");
+    return;
+  }
+
+  const names = selected.map(c => c[1]).join(", ");
+
+  document.getElementById("result").textContent =
+    "ชาร์มที่เลือก: " + names +
+    " | รวม " + selected.length * 39 + " บาท";
+}
+
+</script>
+
+</body>
+</html>
